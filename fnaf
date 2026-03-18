@@ -1,0 +1,64 @@
+// FNAF REMAKE: SHIFT AT THE FACILITY
+let power = 100;
+let doorOpen = true;
+let time = 12; // Starts at 12 AM
+let animatronicPos = 0; // 0: Stage, 1: Hallway, 2: At your door
+let gameOver = false;
+
+console.log("%c--- NIGHT 1 BEGINS ---", "color: red; font-size: 20px; font-weight: bold;");
+console.log("Commands: closeDoor(), openDoor(), checkCams()");
+
+const gameLoop = setInterval(() => {
+    if (gameOver) return clearInterval(gameLoop);
+
+    // Drain Power
+    power -= doorOpen ? 1 : 3;
+    if (power <= 0) {
+        power = 0;
+        doorOpen = true;
+        console.warn("POWER OUTAGE! Everything went dark...");
+    }
+
+    // Move Animatronic
+    if (Math.random() > 0.7) animatronicPos++;
+    
+    // Logic for Jumpscare
+    if (animatronicPos >= 3) {
+        if (doorOpen) {
+            triggerJumpscare();
+        } else {
+            console.log("THUMP! Something hit the door and retreated.");
+            animatronicPos = 0;
+        }
+    }
+
+    // Time progression
+    if (Math.random() > 0.95) {
+        time = (time === 12) ? 1 : time + 1;
+        if (time === 6) {
+            console.log("%c6:00 AM - YOU SURVIVED!", "color: green; font-size: 25px;");
+            gameOver = true;
+        }
+    }
+
+    if (!gameOver) {
+        console.log(`Time: ${time}AM | Power: ${power}% | Door: ${doorOpen ? 'OPEN' : 'CLOSED'}`);
+    }
+}, 3000);
+
+function closeDoor() { doorOpen = false; console.log("Door Slams Shut!"); }
+function openDoor() { doorOpen = true; console.log("Door Opens..."); }
+function checkCams() { 
+    let locs = ["Show Stage", "Dark Hallway", "Right Outside Your Door!"];
+    console.log(`Camera Feed: Something is in the ${locs[animatronicPos]}`);
+}
+
+function triggerJumpscare() {
+    gameOver = true;
+    console.clear();
+    // THE JUMPSCARE
+    setTimeout(() => {
+        alert("SCREEEEEE!!! FREDDY GOT YOU!");
+        console.log("%c GAME OVER ", "background: red; color: white; font-size: 50px;");
+    }, 500);
+}
